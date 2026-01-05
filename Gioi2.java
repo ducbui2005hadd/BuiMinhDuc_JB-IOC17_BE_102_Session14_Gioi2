@@ -1,104 +1,59 @@
-interface Connectable {
-    void connectWifi();
-}
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
-interface Chargeable {
-    void charge();
-}
+class InvalidPhoneNumberLengthException extends Exception {
+    public InvalidPhoneNumberLengthException(String message) {
+        super(message);
+    }
 
-abstract class Device {
-    protected int id;
-    protected String name;
-    public Device(int id, String name) {
-        this.id = id;
-        this.name = name;
-    }
-    public abstract void turnOn();
-    public abstract void turnOff();
-}
+    public static void validatePhoneNumber(String phone) throws InvalidPhoneNumberLengthException {
+        if (phone.contains(" ")) {
+            throw new InvalidPhoneNumberLengthException("Khong duoc chua khoang trang");
+        }
 
-class SmartPhone extends Device implements Connectable, Chargeable {
-    public SmartPhone(int id, String name) {
-        super(id, name);
-    }
-    @Override
-    public void turnOn() {
-        System.out.println(name + " dang duoc bat len...");
-    }
-    @Override
-    public void turnOff() {
-        System.out.println(name + " dang tat man hinh.");
-    }
-    @Override
-    public void connectWifi() {
-        System.out.println("-> " + name + " dang ket noi Wifi 5G.");
-    }
-    @Override
-    public void charge() {
-        System.out.println("-> " + name + " dang sac nhanh (Fast Charge).");
-    }
-}
+        if (phone.length() != 10) {
+            throw new InvalidPhoneNumberLengthException("Do dai khong hop le (phai dung 10 so)");
+        }
 
-class Laptop extends Device implements Connectable, Chargeable {
-    public Laptop(int id, String name) {
-        super(id, name);
-    }
-    @Override
-    public void turnOn() {
-        System.out.println(name + " dang khoi dong Windows...");
-    }
-    @Override
-    public void turnOff() {
-        System.out.println(name + " dang Shut down.");
-    }
-    @Override
-    public void connectWifi() {
-        System.out.println("-> " + name + " da ket noi Wifi cong ty.");
-    }
-    @Override
-    public void charge() {
-        System.out.println("-> " + name + " dang cam sac Adapter.");
-    }
-}
-
-class Television extends Device implements Connectable {
-    public Television(int id, String name) {
-        super(id, name);
-    }
-    @Override
-    public void turnOn() {
-        System.out.println(name + " da bat len (Hien thi Logo).");
-    }
-    @Override
-    public void turnOff() {
-        System.out.println(name + " da tat.");
-    }
-    @Override
-    public void connectWifi() {
-        System.out.println("-> " + name + " dang ket noi Smart TV Wifi.");
+        for (int i = 0; i < phone.length(); i++) {
+            char c = phone.charAt(i);
+            if (!Character.isDigit(c)) {
+                throw new InvalidPhoneNumberLengthException("Chua ky tu khong hop le");
+            }
+        }
     }
 }
 
 public class Gioi2 {
     public static void main(String[] args) {
-        // Tao danh sach thiet bi
-        Device[] devices = new Device[3];
-        devices[0] = new SmartPhone(1, "iPhone 15");
-        devices[1] = new Laptop(2, "Dell XPS");
-        devices[2] = new Television(3, "Sony Bravia");
-        System.out.println("--- QUAN LY THIET BI DIEN TU ---");
-        for (Device d : devices) {
-            System.out.println("--------------------------------");
-            d.turnOn();
-            if (d instanceof Connectable) {
-                ((Connectable) d).connectWifi();
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Nhap danh sach so dien thoai (ngan cach boi dau phay):");
+        String input = scanner.nextLine();
+
+        String[] rawPhones = input.split(",");
+
+        List<String> validPhones = new ArrayList<>();
+        List<String> invalidResults = new ArrayList<>();
+
+        for (String rawPhone : rawPhones) {
+            String phone = rawPhone.trim();
+            try {
+                InvalidPhoneNumberLengthException.validatePhoneNumber(phone);
+                validPhones.add(phone);
+            } catch (InvalidPhoneNumberLengthException e) {
+                invalidResults.add(phone + " : " + e.getMessage());
             }
-            if (d instanceof Chargeable) {
-                ((Chargeable) d).charge();
-            } else {
-                System.out.println("-> Thiet bi nay khong can sac (cam dien truc tiep).");
-            }
-            d.turnOff();
         }
+
+        System.out.println("\nSo dien thoai hop le:");
+        for (String p : validPhones) {
+            System.out.println("- " + p);
+        }
+        System.out.println("\nSo dien thoai khong hop le:");
+        for (String r : invalidResults) {
+            System.out.println("- " + r);
+        }
+        scanner.close();
     }
 }
